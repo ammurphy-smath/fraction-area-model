@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build an Area Model: Multiplying Fractions</title>
+<meta name="claude:search" content="A step-by-step interactive where students cut two squares into equal parts, shade one fraction on each, slide the squares together, and find the overlap to multiply fractions. Works like a fraction area model builder. No login or data collected.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--fg:#222b38;--card:#ffffff;--line:#4b5563;--accent:#1f3a5f;--accent-fg:#ffffff;--muted:#5b6472;--blue:59,130,246;--orange:249,115,22;--green:16,185,129;--ok:#0f766e;--hint:#fff4d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--fg:#e8ecf2;--card:#1d232c;--line:#9aa4b2;--accent:#8fb4e8;--accent-fg:#10202f;--muted:#a3adba;--ok:#5eead4;--hint:#3a3220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181f;--fg:#e8ecf2;--card:#1d232c;--line:#9aa4b2;--accent:#8fb4e8;--accent-fg:#10202f;--muted:#a3adba;--ok:#5eead4;--hint:#3a3220;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font:700 26px Georgia,"Times New Roman",serif;color:var(--accent);margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:16px}
+.dots{display:flex;gap:6px;margin:10px 0 14px}
+.dot{flex:1;height:8px;border-radius:4px;background:rgba(128,128,128,.3)}
+.dot.on{background:var(--accent)}
+.card{background:var(--card);border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:16px;margin-bottom:14px}
+.step{font-weight:700;color:var(--accent);font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.task{font-size:20px;margin:4px 0 10px}
+.stage{position:relative;height:calc(var(--s) + 34px);width:calc(var(--s)*2 + 24px);max-width:100%;margin:6px auto 4px;--s:min(40vw,230px)}
+.sq{position:absolute;top:0;width:var(--s);height:var(--s);border:3px solid var(--fg);display:flex;background:var(--card)}
+.sq.rows{flex-direction:column}
+.sq.A{left:0}
+.sq.B{left:calc(var(--s) + 24px);transition:left .9s ease,background-color .9s ease}
+.stage.merged .sq.B{left:0;background:transparent}
+.cell{flex:1;border:0;margin:0;padding:0;background:transparent;cursor:pointer;min-width:0;min-height:0}
+.sq:not(.rows) .cell:not(:last-child){border-right:2px solid var(--line)}
+.sq.rows .cell:not(:last-child){border-bottom:2px solid var(--line)}
+.sq.A .cell.on{background:rgba(var(--blue),.6)}
+.sq.B .cell.on{background:rgba(var(--orange),.6)}
+.cell:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.cell:hover{box-shadow:inset 0 0 0 2px rgba(128,128,128,.5)}
+.locked .cell{cursor:default;pointer-events:none}
+.cap{position:absolute;top:calc(var(--s) + 6px);width:var(--s);text-align:center;font-size:15px;color:var(--muted);transition:left .9s ease,opacity .5s}
+.cap.A{left:0}.cap.B{left:calc(var(--s) + 24px)}
+.stage.merged .cap.B{left:0;opacity:0}
+.stage.merged .cap.A{opacity:0}
+.mcap{position:absolute;top:calc(var(--s) + 6px);left:0;width:var(--s);text-align:center;font-size:15px;color:var(--muted);opacity:0;transition:opacity .6s .6s}
+.stage.merged .mcap{opacity:1}
+.ov{position:absolute;left:0;top:0;width:var(--s);height:var(--s);display:grid;pointer-events:none;border:3px solid transparent}
+.ov i{display:block;background:rgba(var(--green),.95)}
+.ov i.no{background:transparent}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button.btn{font:600 17px system-ui,sans-serif;min-height:46px;padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer}
+button.btn.alt{background:transparent;color:var(--accent)}
+button.btn:disabled{opacity:.45;cursor:default}
+select,input{font:inherit;min-height:44px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:4px 8px}
+input[type=number]{width:84px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:0 8px}
+.msg{min-height:28px;margin:10px 0 0;font-weight:600}
+.msg.good{color:var(--ok)}
+.hint{background:var(--hint);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:16px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;color:var(--muted);margin-top:6px;justify-content:center}
+.key b{display:inline-block;width:16px;height:16px;border:1px solid var(--line);vertical-align:-3px;margin-right:5px}
+.eq{font:700 28px Georgia,serif;color:var(--accent);text-align:center;margin:8px 0}
+@media (prefers-reduced-motion:reduce){.sq.B,.cap,.mcap{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Build an Area Model</h1>
+<p class="sub">Multiply two fractions by cutting, shading, and overlapping two squares. Nothing you do here is saved or sent anywhere.</p>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var st;
+function fresh(keep){st={a:keep?keep.a:1,b:keep?keep.b:2,c:keep?keep.c:1,d:keep?keep.d:3,step:0,cutA:false,cutB:false,cols:{},rows:{},merged:false,ov:false,done:false,msg:'',good:false};}
+fresh();
+function cnt(o){return Object.keys(o).length}
+function gcd(x,y){return y?gcd(y,x%y):x}
+function say(m,g){st.msg=m;st.good=!!g}
+function frac(n,d){return '<span aria-label="'+n+' over '+d+'">'+n+'/'+d+'</span>'}
+var LABELS=['Pick your fractions','Cut and shade square A','Cut and shade square B','Slide the squares together','Find the overlap'];
+
+function squareA(locked){
+  var h='<div class="sq A'+(locked?' locked':'')+'" role="group" aria-label="Square A">';
+  if(!st.cutA){return h+'</div>';}
+  for(var i=0;i<st.b;i++)h+='<button class="cell'+(st.cols[i]?' on':'')+'" data-act="col" data-i="'+i+'" aria-pressed="'+(!!st.cols[i])+'" aria-label="Column '+(i+1)+' of '+st.b+'"></button>';
+  return h+'</div>';
+}
+function squareB(locked){
+  var h='<div class="sq B rows'+(locked?' locked':'')+'" role="group" aria-label="Square B">';
+  if(!st.cutB){return h+'</div>';}
+  for(var i=0;i<st.d;i++)h+='<button class="cell'+(st.rows[i]?' on':'')+'" data-act="row" data-i="'+i+'" aria-pressed="'+(!!st.rows[i])+'" aria-label="Row '+(i+1)+' of '+st.d+'"></button>';
+  return h+'</div>';
+}
+function overlay(){
+  var h='<div class="ov" style="grid-template-columns:repeat('+st.b+',1fr);grid-template-rows:repeat('+st.d+',1fr)" aria-hidden="true">';
+  for(var r=0;r<st.d;r++)for(var c=0;c<st.b;c++)h+='<i class="'+((st.cols[c]&&st.rows[r])?'':'no')+'"></i>';
+  return h+'</div>';
+}
+function stage(){
+  var s=st.step, h='<div class="stage'+(st.merged?' merged':'')+'" id="stage">';
+  h+=squareA(s!==1);
+  if(s>=2)h+=squareB(s!==2);
+  if(st.ov)h+=overlay();
+  h+='<div class="cap A">Square A: '+frac(st.a,st.b)+'</div>';
+  if(s>=2)h+='<div class="cap B">Square B: '+frac(st.c,st.d)+'</div>';
+  h+='<div class="mcap">Both squares, one whole</div></div>';
+  if(s>=1)h+='<div class="key"><span><b style="background:rgba(var(--blue),.6)"></b>'+frac(st.a,st.b)+' (columns)</span>'+(s>=2?'<span><b style="background:rgba(var(--orange),.6)"></b>'+frac(st.c,st.d)+' (rows)</span>':'')+(st.ov?'<span><b style="background:rgba(var(--green),.95)"></b>overlap</span>':'')+'</div>';
+  return h;
+}
+function opts(from,to,sel){var h='';for(var i=from;i<=to;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'</option>';return h}
+function panel(){
+  var s=st.step,h='<div class="step">Step '+(s+1)+' of 5</div>';
+  if(s===0){
+    h+='<p class="task">Choose two fractions to multiply.</p><div class="ctl" style="justify-content:center">';
+    h+='<span class="frac"><select id="a" aria-label="First numerator">'+opts(1,st.b,st.a)+'</select><select id="b" aria-label="First denominator">'+opts(2,6,st.b)+'</select></span><span style="font-size:28px">×</span>';
+    h+='<span class="frac"><select id="c" aria-label="Second numerator">'+opts(1,st.d,st.c)+'</select><select id="d" aria-label="Second denominator">'+opts(2,6,st.d)+'</select></span></div>';
+    h+='<p style="text-align:center;margin:8px 0 0">Predict: will the answer be bigger or smaller than each fraction you picked? Talk with a partner.</p>';
+    h+='<div class="ctl" style="justify-content:center"><button class="btn" data-act="start">Start</button></div>';
+  }
+  if(s===1){
+    h+='<p class="task">Square A is one whole. Cut it into <b>'+st.b+' equal columns</b>, then shade <b>'+st.a+'</b> of them to show '+frac(st.a,st.b)+'.</p>';
+    h+=stage()+'<div class="ctl" style="justify-content:center"><button class="btn alt" data-act="cutA"'+(st.cutA?' disabled':'')+'>Cut into '+st.b+' columns</button><button class="btn" data-act="next"'+(st.cutA?'':' disabled')+'>Check my shading</button></div>';
+  }
+  if(s===2){
+    h+='<p class="task">Square B is another whole. Cut it into <b>'+st.d+' equal rows</b>, then shade <b>'+st.c+'</b> of them to show '+frac(st.c,st.d)+'.</p>';
+    h+=stage()+'<div class="ctl" style="justify-content:center"><button class="btn alt" data-act="cutB"'+(st.cutB?' disabled':'')+'>Cut into '+st.d+' rows</button><button class="btn" data-act="next"'+(st.cutB?'':' disabled')+'>Check my shading</button></div>';
+  }
+  if(s===3){
+    h+='<p class="task">Both squares are the same size. Slide square B on top of square A. What do you notice about where the shading crosses?</p>';
+    h+=stage()+'<div class="ctl" style="justify-content:center"><button class="btn" data-act="merge"'+(st.merged?' disabled':'')+'>Slide the squares together</button>'+(st.merged?'<button class="btn alt" data-act="next">I see the crossing. Next</button>':'')+'</div>';
+  }
+  if(s===4){
+    var tot=st.b*st.d,ovc=st.a*st.c;
+    h+='<p class="task">The overlap is the part shaded by <b>both</b> fractions. It is '+frac(st.a,st.b)+' of '+frac(st.c,st.d)+'... or the other way around!</p>';
+    h+=stage()+'<div class="ctl" style="justify-content:center">'+(st.ov?'':'<button class="btn" data-act="ov">Show the overlap</button>')+'</div>';
+    if(st.ov&&!st.done){
+      h+='<div class="card" style="margin-top:12px"><p style="margin:0 0 8px">Count carefully. The whole is the entire square.</p><div class="ctl">';
+      h+='<label>Overlap pieces: <input type="number" id="n1" min="0" max="99" inputmode="numeric"></label><label>Pieces in the whole: <input type="number" id="n2" min="0" max="99" inputmode="numeric"></label><button class="btn" data-act="check">Check</button></div></div>';
+    }
+    if(st.done){
+      var g=gcd(ovc,tot);
+      h+='<div class="eq">'+st.a+'/'+st.b+' × '+st.c+'/'+st.d+' = '+ovc+'/'+tot+(g>1?' = '+(ovc/g)+'/'+(tot/g):'')+'</div>';
+      h+='<p style="text-align:center;margin:0">The overlap shows <b>'+ovc+'</b> of <b>'+tot+'</b> of the whole.</p>';
+      h+='<div class="hint">Look at the numbers: '+st.a+' × '+st.c+' = '+ovc+' and '+st.b+' × '+st.d+' = '+tot+'. Why do you think that happens in the picture? Tell a partner.</div>';
+      h+='<div class="ctl" style="justify-content:center"><button class="btn" data-act="again">Try new fractions</button></div>';
+    }
+  }
+  h+='<div class="msg'+(st.good?' good':'')+'" role="status" aria-live="polite">'+st.msg+'</div>';
+  return h;
+}
+function render(){
+  var d='';for(var i=0;i<5;i++)d+='<div class="dot'+(i<=st.step?' on':'')+'"></div>';
+  document.getElementById('dots').innerHTML=d;
+  var scroll=window.scrollY;
+  document.getElementById('app').innerHTML='<div class="card">'+panel()+'</div>';
+  window.scrollTo(0,scroll);
+}
+document.addEventListener('change',function(e){
+  var t=e.target;if(st.step!==0)return;
+  if(t.id==='a')st.a=+t.value;
+  if(t.id==='b'){st.b=+t.value;if(st.a>st.b)st.a=st.b;}
+  if(t.id==='c')st.c=+t.value;
+  if(t.id==='d'){st.d=+t.value;if(st.c>st.d)st.c=st.d;}
+  say('');render();
+});
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act'),i=+el.getAttribute('data-i');
+  if(act==='start'){st.step=1;say('');}
+  else if(act==='cutA'){st.cutA=true;say('Nice. Now click the columns you want to shade.');}
+  else if(act==='cutB'){st.cutB=true;say('Nice. Now click the rows you want to shade.');}
+  else if(act==='col'){if(st.cols[i])delete st.cols[i];else st.cols[i]=1;say('');}
+  else if(act==='row'){if(st.rows[i])delete st.rows[i];else st.rows[i]=1;say('');}
+  else if(act==='next'){
+    if(st.step===1){
+      if(cnt(st.cols)!==st.a){say('You shaded '+cnt(st.cols)+' column'+(cnt(st.cols)===1?'':'s')+'. '+frac(st.a,st.b)+' means '+st.a+' out of '+st.b+' equal columns.');}
+      else{st.step=2;say('Square A is done.',true);}
+    }else if(st.step===2){
+      if(cnt(st.rows)!==st.c){say('You shaded '+cnt(st.rows)+' row'+(cnt(st.rows)===1?'':'s')+'. '+frac(st.c,st.d)+' means '+st.c+' out of '+st.d+' equal rows.');}
+      else{st.step=3;say('Square B is done.',true);}
+    }else if(st.step===3){st.step=4;say('');}
+  }
+  else if(act==='merge'){st.merged=true;say('The grid lines from both squares now make one set of equal pieces.',true);render();return;}
+  else if(act==='ov'){st.ov=true;say('The green pieces are shaded by both fractions.',true);}
+  else if(act==='check'){
+    var n1=+document.getElementById('n1').value,n2=+document.getElementById('n2').value;
+    var ovc=st.a*st.c,tot=st.b*st.d;
+    if(n1===ovc&&n2===tot){st.done=true;say('Yes! Both counts match the picture.',true);}
+    else if(n2!==tot&&n1===ovc){say('The overlap count is right. Count all the little pieces in the whole square, not just the shaded ones.');}
+    else if(n1!==ovc&&n2===tot){say('The whole is right. Count only the green pieces for the overlap.');}
+    else{say('Not yet. Try counting the green pieces, then every little piece in the whole square.');}
+  }
+  else if(act==='again'){fresh({a:st.a,b:st.b,c:st.c,d:st.d});}
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
